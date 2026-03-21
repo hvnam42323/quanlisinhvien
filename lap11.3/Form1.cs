@@ -26,11 +26,11 @@ namespace lap11._3
             {
                 MessageBox.Show("Đăng nhập thành công!");
 
-                qlsv f1 = new qlsv();
-                frmQLLop f2 = new frmQLLop();
+                // Khởi tạo và hiển thị Form Chính (frmMain)
+                frmMain fMain = new frmMain();
+                fMain.Show();
 
-                f1.Show();
-                f2.Show();
+                // Ẩn form đăng nhập hiện tại đi
                 this.Hide();
             }
             else
@@ -38,7 +38,7 @@ namespace lap11._3
                 MessageBox.Show("Sai tên đăng nhập hoặc mật khẩu!");
             }
         }
-        
+
 
         private void label1_Click(object sender, EventArgs e)
         {

@@ -271,5 +271,15 @@ namespace lap11._3
             XoaTrang();
             LoadSinhVien();
         }
+
+        private void btnthoat1_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void lblKhoa_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

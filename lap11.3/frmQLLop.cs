@@ -16,51 +16,59 @@ namespace lap11._3
         {
             InitializeComponent();
         }
-        
+
 
         private void LoadLopHoc()
         {
-            using (DataClassesDataContext db = new DataClassesDataContext())
+            try
             {
-                var ds = db.qllops
-                    .Select(lp => new
-                    {
-                        lp.MaLop,
-                        lp.TenLop,
-                        lp.ChuyenNganh,
-                        lp.Khoa,
-                        lp.KhoaHoc,
-                        lp.SoSV
-                    })
-                    .ToList();
+                using (DataClassesDataContext db = new DataClassesDataContext())
+                {
+                    var ds = db.qllops
+                        .Select(lp => new
+                        {
+                            MaLop = lp.MaLop,
+                            TenLop = lp.TenLop,
+                            ChuyenNganh = lp.ChuyenNganh,
+                            Khoa = lp.Khoa,
+                            KhoaHoc = lp.KhoaHoc,
+                            SoSV = lp.SoSV
+                        })
+                        .ToList();
 
-                dgvLopHoc.DataSource = ds;
+                    dgvLopHoc.DataSource = ds;
+                }
+
+                // Đổi tên tiêu đề cột
+                if (dgvLopHoc.Columns["MaLop"] != null)
+                    dgvLopHoc.Columns["MaLop"].HeaderText = "Mã lớp";
+
+                if (dgvLopHoc.Columns["TenLop"] != null)
+                    dgvLopHoc.Columns["TenLop"].HeaderText = "Tên lớp";
+
+                if (dgvLopHoc.Columns["ChuyenNganh"] != null)
+                    dgvLopHoc.Columns["ChuyenNganh"].HeaderText = "Chuyên ngành";
+
+                if (dgvLopHoc.Columns["Khoa"] != null)
+                    dgvLopHoc.Columns["Khoa"].HeaderText = "Khoa";
+
+                if (dgvLopHoc.Columns["KhoaHoc"] != null)
+                    dgvLopHoc.Columns["KhoaHoc"].HeaderText = "Khóa học";
+
+                if (dgvLopHoc.Columns["SoSV"] != null)
+                    dgvLopHoc.Columns["SoSV"].HeaderText = "Số SV";
             }
-
-            if (dgvLopHoc.Columns["MaLop"] != null)
-                dgvLopHoc.Columns["MaLop"].HeaderText = "Mã lớp";
-
-            if (dgvLopHoc.Columns["TenLop"] != null)
-                dgvLopHoc.Columns["TenLop"].HeaderText = "Tên lớp";
-
-            if (dgvLopHoc.Columns["ChuyenNganh"] != null)
-                dgvLopHoc.Columns["ChuyenNganh"].HeaderText = "Chuyên ngành";
-
-            if (dgvLopHoc.Columns["Khoa"] != null)
-                dgvLopHoc.Columns["Khoa"].HeaderText = "Khoa";
-
-            if (dgvLopHoc.Columns["KhoaHoc"] != null)
-                dgvLopHoc.Columns["KhoaHoc"].HeaderText = "Khóa học";
-
-            if (dgvLopHoc.Columns["SoSV"] != null)
-                dgvLopHoc.Columns["SoSV"].HeaderText = "Số SV";
+            catch (Exception ex)
+            {
+                // NẾU CÓ LỖI NÓ SẼ BÁO LÊN Ở ĐÂY CHO BẠN BIẾT
+                MessageBox.Show("Lỗi tải dữ liệu: " + ex.Message, "Thông báo lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
+
         private void frmQLLop_Load(object sender, EventArgs e)
         {
-            cboTieuChiTim.Items.Clear();
-            cboTieuChiTim.Items.Add("Theo Mã Lớp");
-            cboTieuChiTim.Items.Add("Theo Tên Lớp");
-            cboTieuChiTim.SelectedIndex = 0;
+            // Bật tính năng tự động tạo cột dựa vào DataSource
+            dgvLopHoc.AutoGenerateColumns = true;
 
             dgvLopHoc.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvLopHoc.MultiSelect = false;
@@ -80,7 +88,7 @@ namespace lap11._3
             txtSoSV.Clear();
             txtTimKiem.Clear();
 
-            cboTieuChiTim.SelectedIndex = 0;
+            
             txtMaLop.Focus();
         }
         private bool KiemTraDuLieu()
@@ -289,7 +297,9 @@ namespace lap11._3
 
         }
 
-        private void cboTieuChiTim_SelectedIndexChanged(object sender, EventArgs e)
+        
+
+        private void btnTimKiem_Click(object sender, EventArgs e)
         {
             string tuKhoa = txtTimKiem.Text.Trim();
 
@@ -297,18 +307,9 @@ namespace lap11._3
             {
                 using (DataClassesDataContext db = new DataClassesDataContext())
                 {
-                    var query = db.qllops.AsQueryable();
-
-                    if (cboTieuChiTim.Text == "Theo Mã Lớp")
-                    {
-                        query = query.Where(x => x.MaLop.Contains(tuKhoa));
-                    }
-                    else if (cboTieuChiTim.Text == "Theo Tên Lớp")
-                    {
-                        query = query.Where(x => x.TenLop.Contains(tuKhoa));
-                    }
-
-                    var ds = query
+                    // Tìm kiếm dữ liệu: Khớp với Mã Lớp HOẶC Tên Lớp
+                    var ds = db.qllops
+                        .Where(x => x.MaLop.Contains(tuKhoa) || x.TenLop.Contains(tuKhoa))
                         .Select(lp => new
                         {
                             lp.MaLop,
@@ -320,13 +321,28 @@ namespace lap11._3
                         })
                         .ToList();
 
+                    // Đổ dữ liệu lên DataGridView
                     dgvLopHoc.DataSource = ds;
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi tìm kiếm: " + ex.Message);
+                // Hiển thị thông báo nếu có lỗi xảy ra (ví dụ mất kết nối database)
+                MessageBox.Show("Có lỗi xảy ra trong quá trình tìm kiếm: " + ex.Message,
+                                "Thông báo lỗi",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
             }
+        }
+
+        private void groupBox1_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btncook_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }
